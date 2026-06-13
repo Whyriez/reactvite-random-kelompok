@@ -6,7 +6,7 @@ function Admin() {
   const { dataAnggota, addData, removeData, toggleStatus, clearData } = useAnggota();
   const [inputName, setInputName] = useState("");
   
-  // State untuk mengontrol visibilitas Modal
+  // State to control Modal visibility
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSubmit = (e) => {
@@ -18,20 +18,20 @@ function Admin() {
 
   const handleConfirmClear = () => {
     clearData();
-    setIsModalOpen(false); // Tutup modal setelah data dihapus
+    setIsModalOpen(false); // Close modal after data is cleared
   };
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* SECTION INPUT */}
+      {/* INPUT SECTION */}
       <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">Kelola Anggota</h2>
+        <h2 className="text-2xl font-bold text-gray-800 mb-6">Manage Members</h2>
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={inputName}
             onChange={(e) => setInputName(e.target.value)}
-            placeholder="Masukkan nama..."
+            placeholder="Enter name..."
             className="flex-1 px-5 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition-all"
             required
           />
@@ -39,31 +39,31 @@ function Admin() {
             type="submit"
             className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl transition-all shadow-md active:scale-95"
           >
-            + Tambah
+            + Add
           </button>
         </form>
       </div>
 
-      {/* SECTION DAFTAR (Space Efficient Layout) */}
+      {/* LIST SECTION (Space Efficient Layout) */}
       <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-xl font-bold text-gray-800">
-            Daftar Aktif <span className="text-indigo-600">({dataAnggota.filter(a => a.status).length}/{dataAnggota.length})</span>
+            Active Members <span className="text-indigo-600">({dataAnggota.filter(a => a.status).length}/{dataAnggota.length})</span>
           </h2>
           {dataAnggota.length > 0 && (
             <button 
-              onClick={() => setIsModalOpen(true)} // Buka modal saat diklik
+              onClick={() => setIsModalOpen(true)} // Open modal on click
               className="text-sm text-red-500 hover:text-red-700 font-bold px-4 py-2 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
             >
-               Kosongkan Semua
+               Clear All
             </button>
           )}
         </div>
         
-        {/* Layout Kapsul (Chips) Menyamping */}
+        {/* Chips Layout (Horizontal) */}
         <div className="flex flex-wrap gap-2.5 max-h-[50vh] overflow-y-auto pb-2 pr-2 custom-scrollbar">
           {dataAnggota.length === 0 && (
-            <p className="text-gray-400 text-sm italic w-full text-center py-4">Belum ada data anggota.</p>
+            <p className="text-gray-400 text-sm italic w-full text-center py-4">No members added yet.</p>
           )}
           {dataAnggota.map((item) => (
             <div 
@@ -74,24 +74,24 @@ function Admin() {
                   : "bg-gray-100 border-transparent opacity-60 hover:opacity-100"
               }`}
             >
-              {/* Indikator Titik (Bisa diklik untuk Toggle Status) */}
+              {/* Dot Indicator (Clickable to Toggle Status) */}
               <button 
                 onClick={() => toggleStatus(item.id)} 
                 className={`w-3 h-3 rounded-full transition-colors flex-shrink-0 ${
                   item.status ? "bg-emerald-500 hover:bg-emerald-600 shadow-[0_0_8px_rgba(16,185,129,0.4)]" : "bg-gray-400 hover:bg-gray-500"
                 }`}
-                title={item.status ? "Matikan Status" : "Aktifkan Status"}
+                title={item.status ? "Deactivate" : "Activate"}
               />
               
               <span className={`font-bold text-sm max-w-[120px] truncate ${!item.status ? "text-gray-400 line-through" : "text-gray-700"}`}>
                 {item.name}
               </span>
               
-              {/* Tombol Hapus X */}
+              {/* Delete X Button */}
               <button 
                 onClick={() => removeData(item.id)} 
                 className="text-gray-300 hover:text-rose-500 hover:bg-rose-50 rounded-full p-0.5 transition-all flex-shrink-0"
-                title="Hapus Anggota"
+                title="Remove Member"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -102,7 +102,7 @@ function Admin() {
         </div>
       </div>
 
-      {/* --- CUSTOM MODAL KONFIRMASI --- */}
+      {/* --- CUSTOM CONFIRMATION MODAL --- */}
       <AnimatePresence>
         {isModalOpen && (
           <motion.div
@@ -118,7 +118,7 @@ function Admin() {
               transition={{ type: "spring", bounce: 0.4, duration: 0.4 }}
               className="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full shadow-2xl border border-gray-100"
             >
-              {/* Icon Peringatan */}
+              {/* Warning Icon */}
               <div className="flex justify-center mb-5">
                 <div className="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center text-rose-500 shadow-inner">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -127,9 +127,9 @@ function Admin() {
                 </div>
               </div>
               
-              <h3 className="text-2xl font-black text-center text-gray-800 mb-2">Hapus Semua?</h3>
+              <h3 className="text-2xl font-black text-center text-gray-800 mb-2">Clear All Data?</h3>
               <p className="text-center text-gray-500 mb-8 font-medium">
-                Tindakan ini tidak dapat dibatalkan. Semua data anggota akan dihapus secara permanen.
+                This action cannot be undone. All member data will be permanently deleted.
               </p>
               
               <div className="flex gap-3">
@@ -137,13 +137,13 @@ function Admin() {
                   onClick={() => setIsModalOpen(false)}
                   className="flex-1 py-3.5 rounded-2xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors active:scale-95"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   onClick={handleConfirmClear}
                   className="flex-1 py-3.5 rounded-2xl font-bold text-white bg-rose-500 hover:bg-rose-600 shadow-md shadow-rose-500/30 transition-all active:scale-95"
                 >
-                  Ya, Hapus!
+                  Yes, Clear!
                 </button>
               </div>
             </motion.div>

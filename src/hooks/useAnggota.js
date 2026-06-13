@@ -30,10 +30,9 @@ export const useAnggota = () => {
     saveToLocal(updated);
   };
 
+  // Alert bawaan (window.confirm) sudah dihapus total dari sini
   const clearData = () => {
-    if (window.confirm("Yakin ingin menghapus semua data?")) {
-      saveToLocal([]);
-    }
+    saveToLocal([]);
   };
 
   return { dataAnggota, addData, removeData, toggleStatus, clearData };
