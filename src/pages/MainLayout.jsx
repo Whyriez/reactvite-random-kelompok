@@ -1,17 +1,13 @@
-import React from "react";
+import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
 
-const MainLayout = ({ children }) => {
+const MainLayout = () => {
   return (
-    <div>
-      <React.Fragment>
-        <div>
-          <Navbar />
-          <div className="2xl:px-36 px-4 mt-[20px] md:flex sm:flex sm:justify-center">
-            {children}
-          </div>
-        </div>
-      </React.Fragment>
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans">
+      <Navbar />
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Outlet />
+      </main>
     </div>
   );
 };

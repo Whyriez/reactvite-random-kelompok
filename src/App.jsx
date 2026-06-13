@@ -1,18 +1,18 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import HomeLayouts from "./pages/HomeLayouts.jsx";
-import AdminLayouts from "./pages/AdminLayouts.jsx";
-import "./App.css";
+import MainLayout from "./pages/MainLayout";
+import Home from "./pages/Home";
+import Admin from "./pages/Admin";
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<HomeLayouts />} />
-          <Route path="/admin" element={<AdminLayouts />} />
-        </Routes>
-      </BrowserRouter>
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/admin" element={<Admin />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

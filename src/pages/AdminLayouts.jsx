@@ -1,6 +1,6 @@
 import React from "react";
 import MainLayout from "./MainLayout.jsx";
-import Admin from "../components/Admin.jsx";
+import Admin from "./Admin.jsx";
 
 function AdminLayouts() {
   return (
