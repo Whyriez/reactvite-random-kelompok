@@ -14,7 +14,7 @@ export const useAnggota = () => {
   };
 
   const addData = (name) => {
-    const newData = { id: Date.now(), name, status: true }; // status true = ikut diacak
+    const newData = { id: Date.now(), name: name.trim(), status: true };
     saveToLocal([...dataAnggota, newData]);
   };
 
