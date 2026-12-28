@@ -1,39 +1,41 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState } from "react";
+import { modes } from "../utils/helpers";
 
-export const useAnggota = () => {
-  const [dataAnggota, setDataAnggota] = useState([]);
+function readList(key, valid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? "[]");
+    if (Array.isArray(value) && value.every(valid)) return { value };
+  } catch {
+    // Keep the in-memory tools available in browsers with storage disabled.
+  }
+  return { value: [], error: true };
+}
 
-  useEffect(() => {
-    const myData = JSON.parse(localStorage.getItem("dataAnggota")) || [];
-    setDataAnggota(myData);
-  }, []);
+function useLocalList(key, valid) {
+  const [state, setState] = useState(() => readList(key, valid));
+  const save = useCallback(value => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      setState({ value });
+    } catch {
+      setState({ value, error: true });
+    }
+  }, [key]);
+  return [state.value, save, state.error];
+}
 
-  const saveToLocal = (data) => {
-    setDataAnggota(data);
-    localStorage.setItem("dataAnggota", JSON.stringify(data));
+const isMember = entry => entry?.id != null && typeof entry.name === "string" && typeof entry.status === "boolean";
+const isRoster = entry => typeof entry?.title === "string" && Array.isArray(entry.members) && entry.members.every(isMember);
+const isResult = entry => Object.hasOwn(modes, entry?.mode) && Array.isArray(entry.groups)
+  && entry.groups.every(group => Array.isArray(group) && group.every(name => typeof name === "string"));
+
+export function useAnggota() {
+  const [members, setMembers, memberError] = useLocalList("dataAnggota", isMember);
+  const [rosters, setRosters, rosterError] = useLocalList("acakTim.lists", isRoster);
+  const [history, setHistory, historyError] = useLocalList("acakTim.history", isResult);
+
+  return {
+    members, setMembers, rosters, setRosters, history, setHistory,
+    storageError: memberError || rosterError || historyError,
   };
-
-  const addData = (name) => {
-    const newData = { id: Date.now(), name: name.trim(), status: true };
-    saveToLocal([...dataAnggota, newData]);
-  };
-
-  const removeData = (id) => {
-    const filtered = dataAnggota.filter((item) => item.id !== id);
-    saveToLocal(filtered);
-  };
-
-  const toggleStatus = (id) => {
-    const updated = dataAnggota.map((item) =>
-      item.id === id ? { ...item, status: !item.status } : item
-    );
-    saveToLocal(updated);
-  };
-
-  // Alert bawaan (window.confirm) sudah dihapus total dari sini
-  const clearData = () => {
-    saveToLocal([]);
-  };
-
-  return { dataAnggota, addData, removeData, toggleStatus, clearData };
-};
+}

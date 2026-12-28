@@ -1,45 +1,40 @@
-import { Link, useLocation } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
+import { CircleHelp, History, LayoutGrid, Moon, Sun, UsersRound } from "lucide-react";
+import { useText } from "../i18n/language";
+import PropTypes from "prop-types";
 
-function Navbar() {
-  const location = useLocation();
-
-  const isActive = (path) => location.pathname === path;
-
+export default function Navbar({ dark, toggleTheme, guide, language, changeLanguage }) {
+  const t = useText();
   return (
-    <nav className="sticky top-0 z-50 w-full backdrop-blur-md bg-white/80 border-b border-gray-200 shadow-sm">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex-shrink-0 flex items-center">
-            <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              Randomizer Pro
-            </span>
+    <header className="site-header">
+      <div className="wrap nav-inner">
+        <Link className="brand" to="/" aria-label="AcakTim">
+          <img width="37" height="37" src="/acaktim.svg" alt="" />
+          <span>Acak<span className="accent">Tim</span></span>
+        </Link>
+        <nav aria-label={t.navigation}>
+          <NavLink to="/" end><LayoutGrid />{t.generator}</NavLink>
+          <NavLink to="/admin"><UsersRound />{t.participants}</NavLink>
+          <NavLink to="/riwayat"><History />{t.history}</NavLink>
+        </nav>
+        <div className="nav-actions">
+          <button className="help-btn" aria-label={t.guide} title={t.guide} onClick={guide}>
+            <CircleHelp /><span>{t.guide}</span>
+          </button>
+          <div className="language-switch" role="group" aria-label={t.language}>
+            {["id", "en"].map(code => {
+              const name = code === "id" ? "Bahasa Indonesia" : "English";
+              return <button key={code} lang={code} title={name} aria-label={name} aria-pressed={language === code}
+                onClick={() => changeLanguage(code)}>{code.toUpperCase()}</button>;
+            })}
           </div>
-          <div className="flex space-x-2">
-            <Link
-              to="/"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                isActive("/")
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-            >
-              Generator
-            </Link>
-            <Link
-              to="/admin"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                isActive("/admin")
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-            >
-              Manage Members
-            </Link>
-          </div>
+          <button className="icon-btn" aria-label={dark ? t.light : t.dark} onClick={toggleTheme}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
 
-export default Navbar;
+Navbar.propTypes = { dark: PropTypes.bool, toggleTheme: PropTypes.func, guide: PropTypes.func, language: PropTypes.string, changeLanguage: PropTypes.func };

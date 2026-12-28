@@ -1,157 +1,135 @@
+import { useText } from "../i18n/language";
 import { useState } from "react";
-import { useAnggota } from "../hooks/useAnggota";
-import { motion, AnimatePresence } from "framer-motion";
+import { Link, useOutletContext } from "react-router-dom";
+import { ArrowRight, FileSpreadsheet, FolderOpen, Pencil, Plus, Save, Search, Trash2, UsersRound } from "lucide-react";
+import Dialog, { Confirm } from "../components/Dialog";
+import { ImportButton, OpenRoster, SaveRoster } from "../components/RosterTools";
+import { parseNames, uid, uniqueNames } from "../utils/helpers";
+import { csvText, download } from "../utils/files";
 
-function Admin() {
-  const { dataAnggota, addData, removeData, toggleStatus, clearData } = useAnggota();
-  const [inputName, setInputName] = useState("");
-  
-  // State to control Modal visibility
-  const [isModalOpen, setIsModalOpen] = useState(false);
+export default function Admin() {
+  const t = useText();
+  const { members, setMembers, rosters, notify } = useOutletContext();
+  const [dialog, setDialog] = useState("");
+  const [confirm, setConfirm] = useState(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [text, setText] = useState("");
+  const [edit, setEdit] = useState(null);
+  const active = members.filter(item => item.status);
+  const filtered = members.filter(item => (filter === "all" || item.status === (filter === "active"))
+    && item.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const duplicates = members.length - uniqueNames(members.map(item => item.name)).length;
+  const close = () => setDialog("");
+  function resetFilter() { setQuery(""); setFilter("all"); }
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!inputName.trim()) return;
-    addData(inputName);
-    setInputName("");
-  };
+  function add(names) {
+    setMembers([...members, ...names.map(name => ({ id: uid(), name, status: true }))]);
+    resetFilter();
+    setText("");
+  }
 
-  const handleConfirmClear = () => {
-    clearData();
-    setIsModalOpen(false); // Close modal after data is cleared
-  };
+  function update(id, patch) {
+    setMembers(members.map(item => item.id === id ? { ...item, ...patch } : item));
+  }
 
-  return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* INPUT SECTION */}
-      <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">Manage Members</h2>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={inputName}
-            onChange={(e) => setInputName(e.target.value)}
-            placeholder="Enter name..."
-            className="flex-1 px-5 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition-all"
-            required
-          />
-          <button
-            type="submit"
-            className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl transition-all shadow-md active:scale-95"
-          >
-            + Add
-          </button>
-        </form>
-      </div>
+  function remove(item) {
+    setConfirm({
+      title: item ? t.deleteParticipant : t.clearWorking,
+      message: item ? t.removeMessage(item.name) : t.clearWorkingMessage(members.length),
+      action: t.remove, destructive: true,
+      apply: () => { setMembers(item ? members.filter(row => row.id !== item.id) : []); if (!item) resetFilter(); },
+    });
+  }
 
-      {/* LIST SECTION (Space Efficient Layout) */}
-      <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800">
-            Active Members <span className="text-indigo-600">({dataAnggota.filter(a => a.status).length}/{dataAnggota.length})</span>
-          </h2>
-          {dataAnggota.length > 0 && (
-            <button 
-              onClick={() => setIsModalOpen(true)} // Open modal on click
-              className="text-sm text-red-500 hover:text-red-700 font-bold px-4 py-2 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
-            >
-               Clear All
-            </button>
-          )}
-        </div>
-        
-        {/* Chips Layout (Horizontal) */}
-        <div className="flex flex-wrap gap-2.5 max-h-[50vh] overflow-y-auto pb-2 pr-2 custom-scrollbar">
-          {dataAnggota.length === 0 && (
-            <p className="text-gray-400 text-sm italic w-full text-center py-4">No members added yet.</p>
-          )}
-          {dataAnggota.map((item) => (
-            <div 
-              key={item.id} 
-              className={`group flex items-center gap-2 px-3.5 py-2 rounded-full border shadow-sm transition-all duration-300 ${
-                item.status 
-                  ? "bg-white border-gray-200 hover:border-indigo-300 hover:shadow-md" 
-                  : "bg-gray-100 border-transparent opacity-60 hover:opacity-100"
-              }`}
-            >
-              {/* Dot Indicator (Clickable to Toggle Status) */}
-              <button 
-                onClick={() => toggleStatus(item.id)} 
-                className={`w-3 h-3 rounded-full transition-colors flex-shrink-0 ${
-                  item.status ? "bg-emerald-500 hover:bg-emerald-600 shadow-[0_0_8px_rgba(16,185,129,0.4)]" : "bg-gray-400 hover:bg-gray-500"
-                }`}
-                title={item.status ? "Deactivate" : "Activate"}
-              />
-              
-              <span className={`font-bold text-sm max-w-[120px] truncate ${!item.status ? "text-gray-400 line-through" : "text-gray-700"}`}>
-                {item.name}
-              </span>
-              
-              {/* Delete X Button */}
-              <button 
-                onClick={() => removeData(item.id)} 
-                className="text-gray-300 hover:text-rose-500 hover:bg-rose-50 rounded-full p-0.5 transition-all flex-shrink-0"
-                title="Remove Member"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+  function exportList() {
+    const rows = [t.rosterHeaders, ...members.map(item => [item.name, item.status ? t.active : t.inactive])];
+    download(new Blob([csvText(rows)], { type: "text/csv;charset=utf-8" }), t.rosterFile);
+  }
 
-      {/* --- CUSTOM CONFIRMATION MODAL --- */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={{ type: "spring", bounce: 0.4, duration: 0.4 }}
-              className="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full shadow-2xl border border-gray-100"
-            >
-              {/* Warning Icon */}
-              <div className="flex justify-center mb-5">
-                <div className="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center text-rose-500 shadow-inner">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </div>
-              </div>
-              
-              <h3 className="text-2xl font-black text-center text-gray-800 mb-2">Clear All Data?</h3>
-              <p className="text-center text-gray-500 mb-8 font-medium">
-                This action cannot be undone. All member data will be permanently deleted.
-              </p>
-              
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-3.5 rounded-2xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors active:scale-95"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleConfirmClear}
-                  className="flex-1 py-3.5 rounded-2xl font-bold text-white bg-rose-500 hover:bg-rose-600 shadow-md shadow-rose-500/30 transition-all active:scale-95"
-                >
-                  Yes, Clear!
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+  return <>
+    <div className="page-intro between">
+      <div><h1>{t.manage} <span className="accent">{t.participants}</span></h1>
+        <p>{t.manageHint}</p></div>
+      <Link className="btn primary" to="/">{t.toGenerator} <ArrowRight /></Link>
     </div>
-  );
+    <div className="admin-grid">
+      <div className="stack">
+        <section className="panel stack">
+          <h2><span className="tile"><Plus /></span>{t.addParticipants}</h2>
+          <form className="stack" onSubmit={event => {
+            event.preventDefault();
+            const names = parseNames(text);
+            if (!names.length) return;
+            add(names);
+            notify(t.added(names.length));
+          }}>
+            <textarea rows="5" className="input" aria-label={t.newNames} value={text} onChange={event => setText(event.target.value)}
+              placeholder={t.namesPlaceholder} />
+            <div className="between">
+              <ImportButton onImport={add} />
+              <button className="btn primary" disabled={!text.trim()}><Plus />{t.add}</button>
+            </div>
+          </form>
+        </section>
+        <section className="panel stack">
+          <h2><span className="tile"><FolderOpen /></span>{t.myLists} <span className="count">{rosters.length}</span></h2>
+          <p>{t.listHint}</p>
+          <div className="between">
+            <button className="btn" onClick={() => setDialog("open")}><FolderOpen />{t.openList}</button>
+            <button className="btn" disabled={!members.length} onClick={() => setDialog("save")}><Save />{t.save}</button>
+          </div>
+        </section>
+      </div>
+      <section className="panel stack participants">
+        <div className="between">
+          <h2><span className="tile"><UsersRound /></span>{t.currentList}</h2>
+          <span className="count">{t.activeCount(active.length, members.length)}</span>
+        </div>
+        <div className="row filters">
+          <label className="search"><Search /><input type="search" aria-label={t.searchParticipants} placeholder={t.search} value={query} onChange={event => setQuery(event.target.value)} /></label>
+          <select className="input" aria-label={t.status} value={filter} onChange={event => setFilter(event.target.value)}>
+            <option value="all">{t.all}</option><option value="active">{t.active}</option><option value="inactive">{t.inactive}</option>
+          </select>
+        </div>
+        {duplicates > 0 && <p className="duplicate">{t.dupHint(duplicates)}</p>}
+        <div className="member-list">
+          {filtered.map(item => <div className={"member row" + (item.status ? "" : " inactive")} key={item.id}>
+            <span className="avatar">{item.name[0]?.toUpperCase()}</span>
+            <span className="member-name">{item.name}</span>
+            <button className="toggle" role="switch" aria-checked={item.status} aria-label={t.attendance + " " + item.name}
+              onClick={() => update(item.id, { status: !item.status })} />
+            <button className="icon-btn" aria-label={t.edit + " " + item.name} onClick={() => setEdit(item)}><Pencil /></button>
+            <button className="icon-btn remove" aria-label={t.remove + " " + item.name} onClick={() => remove(item)}><Trash2 /></button>
+          </div>)}
+          {!filtered.length && <div className="no-data"><UsersRound /><h3>{members.length ? t.noMatch : t.noParticipants}</h3>
+            {members.length ? <button className="text-btn" onClick={resetFilter}>{t.resetSearch}</button> : <p>{t.addHint}</p>}
+          </div>}
+        </div>
+        {members.length > 0 && <div className="row bulk">
+          <button className="text-btn" onClick={() => setMembers(members.map(item => ({ ...item, status: active.length !== members.length })))}>
+            {active.length === members.length ? t.deactivate : t.activate}</button>
+          <button className="btn" onClick={exportList}><FileSpreadsheet />CSV</button>
+          <button className="muted-btn remove" onClick={() => remove()}><Trash2 />{t.clearAll}</button>
+        </div>}
+      </section>
+    </div>
+    {dialog === "save" && <SaveRoster close={close} />}
+    {dialog === "open" && <OpenRoster close={close} loaded={resetFilter} />}
+    {confirm && <Confirm {...confirm} close={() => setConfirm(null)} />}
+    {edit && <Dialog title={t.editName} close={() => setEdit(null)}>
+      <form className="stack" onSubmit={event => {
+        event.preventDefault();
+        if (!edit.name.trim()) return;
+        update(edit.id, { name: edit.name.trim() });
+        setEdit(null);
+      }}>
+        <input className="input" aria-label={t.participantName} value={edit.name} onChange={event => setEdit({ ...edit, name: event.target.value })} />
+        <div className="dialog-actions">
+          <button className="btn" type="button" onClick={() => setEdit(null)}>{t.cancel}</button>
+          <button className="btn primary" disabled={!edit.name.trim()}>{t.save}</button>
+        </div>
+      </form>
+    </Dialog>}
+  </>;
 }
-
-export default Admin;
