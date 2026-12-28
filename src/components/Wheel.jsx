@@ -1,8 +1,9 @@
 import { useText } from "../i18n/language";
 import { useEffect, useRef, useState } from "react";
-import { Dices, RotateCcw } from "lucide-react";
+import { Dices, Expand, RotateCcw } from "lucide-react";
 import PropTypes from "prop-types";
 import { uid } from "../utils/helpers";
+import WinnerDialog from "./WinnerDialog";
 
 const colors = ["#7042db", "#cf493c", "#128066", "#315fbf", "#b54394", "#ac6209", "#6544ae"];
 
@@ -11,6 +12,8 @@ export default function Wheel({ members, busy, setBusy, finish, missing, clear, 
   // Hold the winning slice under the pointer until the next spin starts.
   const [slices, setSlices] = useState(members);
   const [drawn, setDrawn] = useState([]);
+  const [announcing, setAnnouncing] = useState(false);
+  const reveal = useRef(null);
   const [angle, setAngle] = useState(0);
   const timeout = useRef(null);
   const pool = repeat ? members : members.filter(member => !drawn.includes(member));
@@ -30,6 +33,7 @@ export default function Wheel({ members, busy, setBusy, finish, missing, clear, 
   function spin() {
     if (busy) return;
     if (!pool.length) return missing();
+    setAnnouncing(false);
     setSlices(pool);
     const winner = Math.floor(Math.random() * pool.length);
     const stop = 360 - (winner + 0.5) * 360 / pool.length;
@@ -39,6 +43,7 @@ export default function Wheel({ members, busy, setBusy, finish, missing, clear, 
       const winners = [...drawn, pool[winner]];
       setDrawn(winners);
       setBusy(false);
+      setAnnouncing(true);
       finish({ id: uid(), date: Date.now(), mode: "picker", groups: [winners.map(member => member.name)] });
     }, duration);
   }
@@ -61,8 +66,14 @@ export default function Wheel({ members, busy, setBusy, finish, missing, clear, 
         </div>
         <div className="hub">{size}</div>
       </div>
-      <strong className="wheel-message" aria-live="polite">{busy ? t.spinning : drawn.length
-        ? t.winner + " · " + drawn.at(-1).name : size ? t.ready(size) : t.wheelEmpty}</strong>
+      {!busy && drawn.length > 0 ? (
+        <button className="wheel-message reveal-winner" ref={reveal} onClick={() => setAnnouncing(true)}
+          title={t.showWinner} aria-label={t.showWinner + " · " + drawn.at(-1).name}>
+          {t.winner} · {drawn.at(-1).name} <Expand />
+        </button>
+      ) : (
+        <strong className="wheel-message" aria-live="polite">{busy ? t.spinning : size ? t.ready(size) : t.wheelEmpty}</strong>
+      )}
       <div className="between">
         <span>{t.noRepeat}</span>
         <button role="switch" className="toggle" disabled={busy} aria-checked={!repeat} aria-label={t.noRepeat}
@@ -71,6 +82,16 @@ export default function Wheel({ members, busy, setBusy, finish, missing, clear, 
       <button className="btn primary launch" disabled={busy} onClick={done ? reset : spin}>
         {done ? <><RotateCcw />{t.drawAgain}</> : <><Dices />{busy ? t.spinBusy : t.spin}</>}
       </button>
+      {announcing && <WinnerDialog
+        name={drawn.at(-1).name}
+        round={drawn.length}
+        remaining={repeat ? null : pool.length}
+        onSpin={spin}
+        close={() => {
+          setAnnouncing(false);
+          requestAnimationFrame(() => reveal.current?.focus({ preventScroll: true }));
+        }}
+      />}
     </section>
   );
 }

@@ -38,7 +38,7 @@ export default function NameEditor({ disabled, reset, inputRef, error }) {
   return (
     <section className="panel editor">
       <div className="between">
-        <h2><span className="tile"><UsersRound /></span>{t.listTitle} <span className="count" aria-live="polite">{names.length}</span></h2>
+        <h2><span className="tile"><UsersRound /></span>{t.listTitle} <span className="count" aria-live="polite"><span key={names.length}>{names.length}</span></span></h2>
         <button className="text-btn" disabled={disabled} onClick={() => replace(true)}><Sparkles />{t.sample}</button>
       </div>
       <div className={"names-box" + (error ? " invalid" : "")}>

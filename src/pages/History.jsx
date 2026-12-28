@@ -2,7 +2,7 @@ import { useText } from "../i18n/language";
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { ChevronDown, History as Clock, Trash2 } from "lucide-react";
-import { dateLabel } from "../utils/helpers";
+import { dateLabel, resultSummary } from "../utils/helpers";
 import { ModeIcon } from "../components/ModePicker";
 import Results from "../components/Results";
 import { Confirm } from "../components/Dialog";
@@ -30,15 +30,14 @@ export default function History() {
         <p>{t.historyHelp}</p>
         <Link to="/" className="btn primary">{t.openGenerator}</Link>
       </div>}
-      {history.map(item => {
+      {history.map((item, index) => {
         const visible = opened === item.id;
-        const total = item.groups.reduce((n, group) => n + group.length, 0);
-        return <article className={"panel history-item" + (visible ? " expanded" : "")} key={item.id}>
+        return <article className={"panel history-item" + (visible ? " expanded" : "")} key={item.id} style={{ "--index": Math.min(index, 8) }}>
           <div className="row">
             <button className="history-row row" aria-expanded={visible} onClick={() => setOpened(visible ? null : item.id)}>
               <ModeIcon mode={item.mode} />
               <span>{t.modes[item.mode]}<small>{dateLabel(item.date, t)}</small></span>
-              <small>{item.mode === "picker" ? t.selected(total) : t.count(total)}</small><ChevronDown />
+              <small>{resultSummary(item, t)}</small><ChevronDown />
             </button>
             <button className="icon-btn remove" aria-label={t.deleteEntry(t.modes[item.mode])} onClick={() => remove(item)}><Trash2 /></button>
           </div>

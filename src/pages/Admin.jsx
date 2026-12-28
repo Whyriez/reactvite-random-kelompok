@@ -94,7 +94,7 @@ export default function Admin() {
         </div>
         {duplicates > 0 && <p className="duplicate">{t.dupHint(duplicates)}</p>}
         <div className="member-list">
-          {filtered.map(item => <div className={"member row" + (item.status ? "" : " inactive")} key={item.id}>
+          {filtered.map((item, index) => <div className={"member row" + (item.status ? "" : " inactive")} key={item.id} style={{ "--index": Math.min(index, 8) }}>
             <span className="avatar">{item.name[0]?.toUpperCase()}</span>
             <span className="member-name">{item.name}</span>
             <button className="toggle" role="switch" aria-checked={item.status} aria-label={t.attendance + " " + item.name}

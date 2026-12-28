@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { makeResult } from "../utils/helpers";
 import ModePicker from "../components/ModePicker";
 import NameEditor from "../components/NameEditor";
-import Settings from "../components/Settings";
+import Settings, { NumberRange } from "../components/Settings";
 import Wheel from "../components/Wheel";
 import Results from "../components/Results";
 import AdSlot from "../components/AdSlot";
@@ -16,7 +16,11 @@ import cards from "../assets/cards.svg";
 export default function Home() {
   const t = useText();
   const { members, history, setHistory } = useOutletContext();
-  const [config, setConfig] = useState({ mode: "teams", basis: "groups", amount: 4, leaders: false });
+  const [config, setConfig] = useState({
+    mode: "teams", basis: "groups", amount: 4, leaders: false,
+    winners: 3, reserves: 0, taskText: "", columns: 4, randomGaps: false,
+    minimum: 1, maximum: 100, quantity: 5, unique: true, sorted: false,
+  });
   const [busy, setBusy] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [result, setResult] = useState(null);
@@ -33,6 +37,14 @@ export default function Home() {
   const active = members.filter(member => member.status);
   const size = active.length;
   const { mode } = config;
+  const minimumNames = mode === "numbers" ? 0 : ["teams", "versus", "order"].includes(mode) ? 2 : 1;
+  const limit = size || 999;
+  const winners = config.winners === "" ? "" : Math.min(config.winners, limit);
+  const options = {
+    ...config, winners,
+    amount: config.amount === "" ? "" : Math.min(config.amount, limit),
+    reserves: config.reserves === "" ? "" : Math.min(config.reserves, limit - (winners || 1)),
+  };
 
   function reset() {
     setError("");
@@ -41,28 +53,36 @@ export default function Home() {
   }
 
   function missing() {
-    setError(mode === "picker" ? "missingOne" : "missingTwo");
+    setError(minimumNames === 2 ? "missingTwo" : "missingOne");
     input.current.focus();
+  }
+
+  function update(patch) {
+    reset();
+    setConfig(current => ({ ...current, ...patch }));
   }
 
   function finish(next) {
     setResult(next);
     setHistory([next, ...history].slice(0, 20));
+    if (mode === "picker") return;
     celebrate.current({
       particleCount: 58, spread: 65, startVelocity: 28, origin: { y: 0.72 }, ticks: 110,
       colors: ["#7c54ff", "#ffbb2e", "#35ceb3", "#ff7995"], disableForReducedMotion: true,
     });
-    if (mode !== "picker") {
-      requestAnimationFrame(() => output.current?.scrollIntoView({
-        block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      }));
-    }
+    requestAnimationFrame(() => output.current?.scrollIntoView({
+      block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    }));
   }
 
-  const amount = config.amount === "" ? "" : Math.min(config.amount, size || config.amount);
   function generate() {
-    if (size < 2) return missing();
-    finish(makeResult(active.map(member => member.name), { ...config, amount: amount || 1 }, t));
+    if (size < minimumNames) return missing();
+    if (mode === "tasks" && !config.taskText.trim()) {
+      setError("missingTasks");
+      document.getElementById("tasks").focus();
+      return;
+    }
+    finish(makeResult(active.map(member => member.name), options, t));
   }
 
   return (
@@ -77,14 +97,19 @@ export default function Home() {
         <img src={dice} alt="" width="452" height="174" />
       </div>
       <ModePicker mode={mode} disabled={busy} choose={next => {
-        if (next !== mode) { reset(); setConfig({ ...config, mode: next }); }
+        if (next !== mode) update({ mode: next });
       }} />
       <div className="workspace">
-        <NameEditor inputRef={input} error={error && t[error]} reset={reset} disabled={busy} />
-        {mode === "picker"
-          ? <Wheel key={revision} members={active} busy={busy} setBusy={setBusy} repeat={repeat} setRepeat={setRepeat}
-              missing={missing} finish={finish} clear={() => setResult(null)} />
-          : <Settings config={{ ...config, amount }} size={size} generate={generate} setConfig={value => { reset(); setConfig(value); }} />}
+        {mode === "numbers"
+          ? <NumberRange config={options} update={update} />
+          : <NameEditor inputRef={input} error={error && error !== "missingTasks" ? t[error] : ""} reset={reset} disabled={busy} />}
+        <div className="mode-host" key={mode}>
+          {mode === "picker"
+            ? <Wheel key={revision} members={active} busy={busy} setBusy={setBusy} repeat={repeat} setRepeat={setRepeat}
+                missing={missing} finish={finish} clear={() => setResult(null)} />
+            : <Settings config={options} size={size} generate={generate} update={update}
+                error={error === "missingTasks" ? t[error] : ""} />}
+        </div>
       </div>
       <div ref={output} className="output">
         {result ? <Results result={result} again={mode === "picker" ? undefined : generate} />

@@ -26,7 +26,9 @@ function useLocalList(key, valid) {
 
 const isMember = entry => entry?.id != null && typeof entry.name === "string" && typeof entry.status === "boolean";
 const isRoster = entry => typeof entry?.title === "string" && Array.isArray(entry.members) && entry.members.every(isMember);
-const isResult = entry => Object.hasOwn(modes, entry?.mode) && Array.isArray(entry.groups)
+const isResult = entry => Object.hasOwn(modes, entry?.mode) && Array.isArray(entry.groups) && entry.groups.length > 0
+  && (entry.mode !== "tasks" || (Array.isArray(entry.tasks) && entry.tasks.length === entry.groups.length
+    && entry.tasks.every(task => typeof task === "string") && Number.isInteger(entry.participantCount)))
   && entry.groups.every(group => Array.isArray(group) && group.every(name => typeof name === "string"));
 
 export function useAnggota() {

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef } from "react";
 import PropTypes from "prop-types";
 import { X } from "lucide-react";
 
-export default function Dialog({ title, close, children, className }) {
+export default function Dialog({ title, close, children, className, descriptionId }) {
   const t = useText();
   const ref = useRef(null);
   const id = useId();
@@ -13,7 +13,7 @@ export default function Dialog({ title, close, children, className }) {
     return () => node.close();
   }, []);
   return (
-    <dialog ref={ref} className={className} aria-labelledby={id} onCancel={close}
+    <dialog ref={ref} className={className} aria-labelledby={id} aria-describedby={descriptionId} onCancel={close}
       onClick={event => { if (event.target === ref.current) close(); }}>
       <div className="dialog-body">
         <div className="between">
@@ -28,6 +28,7 @@ export default function Dialog({ title, close, children, className }) {
 
 Dialog.propTypes = {
   title: PropTypes.string.isRequired, close: PropTypes.func.isRequired, children: PropTypes.node, className: PropTypes.string,
+  descriptionId: PropTypes.string,
 };
 
 export function Confirm({ title, message, action, close, apply, destructive = false }) {

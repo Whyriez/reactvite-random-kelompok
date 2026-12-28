@@ -135,14 +135,14 @@ h1 .accent { position: relative; margin-left: .06em; }
 .hero h1 svg { position: absolute; left: 0; bottom: -8px; width: 106%; height: .27em; color: #ac89ff; }
 .hero p, .page-intro p { margin-top: 14px; font-size: 17px; letter-spacing: -.015em; }
 .hero img { width: 38%; margin-right: 2.5%; height: auto; }
-.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+.modes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
 .modes button {
-  display: flex; align-items: center; justify-content: center; gap: 13px;
-  min-height: 69px; color: var(--text); font-size: 16px; font-weight: 680; letter-spacing: -.018em;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+  min-height: 96px; color: var(--text); font-size: 14px; line-height: 1.22; font-weight: 680; letter-spacing: -.018em;
   background: var(--paper); border: 1px solid var(--line); border-radius: 15px;
   box-shadow: var(--shadow);
 }
-.mode-icon { width: 33px; height: 33px; }
+.mode-icon { width: 35px; height: 35px; }
 .modes button[aria-pressed=true] {
   border-color: var(--selected); background: var(--tint); color: var(--purple);
   box-shadow: 0 0 0 1px var(--selected) inset, 0 3px 8px #7030f30b;

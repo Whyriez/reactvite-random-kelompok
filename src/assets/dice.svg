@@ -1,4 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="452" height="174" viewBox="0 0 452 174" fill="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .violet { animation: toss 4.6s ease-in-out infinite; transform-origin: 192px 79px; }
+      .yellow { animation: toss 3.6s ease-in-out -2s infinite reverse; transform-origin: 302px 91px; }
+      ellipse { transform-box: fill-box; transform-origin: center; animation: shade 4.6s ease-in-out infinite; }
+      ellipse + ellipse { animation: shade 3.6s ease-in-out -2s infinite; }
+      svg > use { animation: glint 2.8s ease-in-out infinite; }
+      svg > use + use { animation-delay: -.8s; }
+      svg > use + use + use { animation-delay: -1.7s; }
+      svg > circle { animation: drift 3s ease-in-out infinite; }
+      svg > circle + circle { animation-delay: -1.5s; }
+      @keyframes toss { 0%,100% { transform: translateY(3px) rotate(-3deg) } 50% { transform: translateY(-6px) rotate(3deg) } }
+      @keyframes shade { 50% { transform: scaleX(.76); opacity: .11 } }
+      @keyframes glint { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+      @keyframes drift { 50% { transform: translate(2px,-5px) } }
+    }
+  </style>
   <defs>
     <linearGradient id="top" x2=".34" y2="1">
       <stop stop-color="#e0d3ff"/><stop offset=".28" stop-color="#c3a9ff"/><stop offset="1" stop-color="#9f7bff"/>
@@ -43,7 +60,7 @@
   <path d="M8 120C81 138 117 64 80 64 46 64 61 151 168 100M279 105C340 135 392 89 383 60 377 43 354 61 371 83 388 105 418 84 440 58" stroke="#bca6fc" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 8"/>
   <ellipse cx="193" cy="152" rx="62" ry="5" fill="#7443da" opacity=".18" filter="url(#blur)"/>
   <ellipse cx="300" cy="149" rx="39" ry="4" fill="#ba80a2" opacity=".2" filter="url(#blur)"/>
-  <g transform="translate(192 79) rotate(-26) scale(.98)">
+  <g class="violet"><g transform="translate(192 79) rotate(-26) scale(.98)">
     <use xlink:href="#lid" fill="url(#top)"/>
     <use xlink:href="#edge" fill="url(#side)"/>
     <use xlink:href="#face" fill="url(#front)"/>
@@ -57,8 +74,8 @@
     <g transform="matrix(.46 -.42 0 .98 19 -11)">
       <use xlink:href="#pip" transform="translate(38 36) scale(1.22)"/>
     </g>
-  </g>
-  <g transform="translate(302 91) rotate(10) scale(-.77 .77)">
+  </g></g>
+  <g class="yellow"><g transform="translate(302 91) rotate(10) scale(-.77 .77)">
     <use xlink:href="#lid" fill="url(#sun)"/>
     <use xlink:href="#edge" fill="url(#amber)"/>
     <use xlink:href="#face" fill="url(#gold)"/>
@@ -68,7 +85,7 @@
     </g>
     <use xlink:href="#pip" transform="matrix(1.25 .28 -.6 .53 0 -36)"/>
     <use xlink:href="#two" transform="matrix(.46 -.42 0 .98 19 -11)"/>
-  </g>
+  </g></g>
   <use xlink:href="#star" transform="translate(99 38) rotate(15) scale(.85)" fill="url(#gold)"/>
   <use xlink:href="#star" transform="translate(258 29) rotate(-8) scale(.72)" fill="url(#ball)"/>
   <use xlink:href="#star" transform="translate(396 119) rotate(12) scale(.9)" fill="url(#mint)"/>

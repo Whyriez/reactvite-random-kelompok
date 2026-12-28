@@ -5,7 +5,7 @@ export default {
     "/admin": "Kelola Peserta",
     "/riwayat": "Riwayat Pengacakan"
   },
-  description: "Bagi kelompok secara acak dan seimbang, pilih ketua, putar roda undian, susun duel 1 vs 1, dan acak urutan. Impor peserta dan unduh hasil tanpa akun.",
+  description: "Bagi kelompok dan tugas, atur tempat duduk, undi pemenang, putar roda, susun duel, serta acak urutan dan angka. Unduh hasil tanpa akun.",
 
   skip: "Langsung ke konten",
   navigation: "Navigasi utama",
@@ -33,7 +33,7 @@ export default {
     ],
     [
       "2. Pilih alat",
-      "Bagi Kelompok membagi peserta secara merata. Roda Undian memilih pemenang. Duel memasangkan lawan secara acak. Acak Urutan cocok untuk giliran presentasi."
+      "Bagi Kelompok, Duel, dan Acak Urutan memakai semua peserta aktif. Roda Undian memilih satu orang tiap putaran. Undi Hadiah memilih beberapa pemenang dan cadangan sekaligus. Bagi Tugas dan Acak Kursi memakai daftar peserta yang sama. Acak Angka bisa langsung digunakan tanpa nama."
     ],
     [
       "3. Simpan dan bagikan",
@@ -61,14 +61,58 @@ export default {
 
   hero: "Generator",
   heroAccent: "Acak",
-  tagline: "Bagi kelompok, undi nama, dan acak urutan dalam sekali klik.",
+  tagline: "Bagi kelompok, undi hadiah, dan atur giliran kelas atau acara.",
   chooseMode: "Pilih alat",
   modes: {
     "teams": "Bagi Kelompok",
     "picker": "Roda Undian",
     "versus": "Duel 1 vs 1",
-    "order": "Acak Urutan"
+    "order": "Acak Urutan",
+    "prizes": "Undi Hadiah",
+    "tasks": "Bagi Tugas",
+    "seats": "Acak Kursi",
+    "numbers": "Acak Angka"
   },
+  prizeHint: "Pilih pemenang dan cadangan sekaligus. Setiap entri hanya bisa terpilih sekali dalam satu undian.",
+  winnerCount: "Jumlah pemenang",
+  reserves: "Cadangan",
+  prizeError: "Jumlah pemenang dan cadangan melebihi peserta aktif.",
+  prizeSummary: (n, extra) => `${n} pemenang · ${extra} cadangan`,
+  drawPrizes: "Undi Pemenang",
+  taskHint: "Tulis satu tugas per baris. Jika tugas lebih banyak, setiap orang mendapat giliran sebelum ada yang mendapat tugas kedua.",
+  taskList: "Daftar tugas",
+  sampleTasks: "Contoh tugas",
+  taskSample: "Dokumentasi\nKonsumsi\nPerlengkapan\nPublikasi",
+  taskSummary: (n, people) => `${n} tugas · ${people} peserta`,
+  missingTasks: "Isi setidaknya satu tugas.",
+  assignTasks: "Bagikan Tugas",
+  columns: "Kursi per baris",
+  invalidColumns: "Masukkan 1 sampai 12 kursi per baris.",
+  randomGaps: "Acak letak kursi kosong",
+  seatSummary: (rows, unused) => `${rows} baris · ${unused} kursi kosong`,
+  front: "Depan kelas",
+  seatRow: n => `Baris ${n}`,
+  emptySeat: "Kosong",
+  seatHeaders: ["Baris", "Kursi", "Nama"],
+  arrange: "Acak Tempat Duduk",
+  numberRange: "Rentang angka",
+  rangeHint: "Gunakan bilangan bulat. Kedua batas ikut diundi. Daftar peserta tidak digunakan.",
+  minimum: "Minimum",
+  maximum: "Maksimum",
+  rangePresets: "Rentang cepat",
+  quantity: "Jumlah angka",
+  numberCount: n => `${n} angka`,
+  unique: "Tanpa angka berulang",
+  sorted: "Urutkan dari terkecil",
+  wholeNumbers: "Gunakan bilangan bulat dalam rentang yang lebih kecil.",
+  invalidRange: "Minimum tidak boleh melebihi maksimum.",
+  invalidQuantity: "Pilih 1 sampai 1.000 angka.",
+  rangeTooSmall: "Perbesar rentang atau izinkan angka berulang.",
+  numberHeaders: ["Urutan", "Angka"],
+  numberSearch: "Cari angka",
+  noNumber: "Angka tidak ditemukan.",
+  drawNumbers: "Hasilkan Angka",
+  redraw: "Undi lagi",
   missingOne: "Masukkan setidaknya satu nama.",
   missingTwo: "Masukkan setidaknya dua nama.",
   emptyTitle: "Hasil pengacakan",
@@ -76,6 +120,10 @@ export default {
 
   faqTitle: "Pertanyaan umum",
   faq: [
+    [
+      "Bagaimana cara mengundi beberapa hadiah sekaligus?",
+      "Pilih Undi Hadiah, lalu tentukan jumlah pemenang dan cadangan. Satu baris dihitung sebagai satu kesempatan. Periksa nama berulang lebih dulu jika setiap orang hanya boleh mendapat satu kesempatan."
+    ],
     [
       "Bagaimana cara membagi kelompok secara merata?",
       "Pilih jumlah kelompok atau batas anggota per grup. AcakTim mengacak semua nama lalu membaginya bergiliran. Misalnya, 14 peserta dalam 4 kelompok akan terbagi menjadi 4, 4, 3, dan 3 orang. Jika pilihan ketua aktif, anggota pertama setiap kelompok menjadi ketua."
@@ -131,6 +179,13 @@ export default {
   restart: "Mulai ulang",
   spinning: "Sedang berputar…",
   winner: "Terpilih",
+  showWinner: "Tampilkan pemenang",
+  winnerHeading: n => `Pemenang undian ke-${n}`,
+  remaining: n => `${n} peserta tersisa`,
+  everyoneDrawn: "Semua peserta sudah terpilih",
+  repeatsAllowed: "Peserta bisa terpilih lagi",
+  backToWheel: "Kembali ke roda",
+  spinAgain: "Putar lagi",
   ready: n => `${n} peserta siap diundi`,
   wheelEmpty: "Masukkan nama lalu putar roda",
   noRepeat: "Tanpa pengulangan",

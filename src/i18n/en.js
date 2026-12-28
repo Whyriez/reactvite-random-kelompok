@@ -5,7 +5,7 @@ export default {
     "/admin": "Manage Participants",
     "/riwayat": "Result History"
   },
-  description: "Create balanced random teams, choose leaders, spin a prize wheel, set up 1-on-1 matches, or shuffle a list. Import names and download results without an account.",
+  description: "Make teams, assign tasks, plan seating, draw prizes, spin a wheel, pair opponents, shuffle lists and pick random numbers. Download results without an account.",
 
   skip: "Skip to content",
   navigation: "Main navigation",
@@ -33,7 +33,7 @@ export default {
     ],
     [
       "2. Choose a tool",
-      "Team Maker splits people into balanced teams. Spin the Wheel picks a winner. 1-on-1 Matches pairs opponents at random. Shuffle List sets a random order for presentations or turns."
+      "Team Maker, 1-on-1 Matches and Shuffle List include everyone who is active. Spin the Wheel picks one person per spin. Prize Draw picks winners and alternates together. Assign Tasks and Seat Planner use the same participant list. Pick Numbers works without any names."
     ],
     [
       "3. Save and share",
@@ -61,14 +61,58 @@ export default {
 
   hero: "Team",
   heroAccent: "Randomizer",
-  tagline: "Make teams, draw names, and shuffle lists in one click.",
+  tagline: "Make teams, draw prizes, and plan turns for classes and events.",
   chooseMode: "Choose a tool",
   modes: {
     "teams": "Team Maker",
     "picker": "Spin the Wheel",
     "versus": "1-on-1 Matches",
-    "order": "Shuffle List"
+    "order": "Shuffle List",
+    "prizes": "Prize Draw",
+    "tasks": "Assign Tasks",
+    "seats": "Seat Planner",
+    "numbers": "Pick Numbers"
   },
+  prizeHint: "Draw winners and alternates together. Each entry can only be picked once per draw.",
+  winnerCount: "Number of winners",
+  reserves: "Alternates",
+  prizeError: "There are more winners and alternates than active participants.",
+  prizeSummary: (n, extra) => `${n} ${n === 1 ? "winner" : "winners"} · ${extra} ${extra === 1 ? "alternate" : "alternates"}`,
+  drawPrizes: "Draw Winners",
+  taskHint: "Enter one task per line. If there are more tasks than people, everyone gets a turn before anyone gets a second task.",
+  taskList: "Tasks",
+  sampleTasks: "Sample tasks",
+  taskSample: "Photography\nCatering\nEquipment\nPublicity",
+  taskSummary: (n, people) => `${n} ${n === 1 ? "task" : "tasks"} · ${people} ${people === 1 ? "participant" : "participants"}`,
+  missingTasks: "Enter at least one task.",
+  assignTasks: "Distribute Tasks",
+  columns: "Seats per row",
+  invalidColumns: "Enter 1 to 12 seats per row.",
+  randomGaps: "Shuffle empty seats",
+  seatSummary: (rows, unused) => `${rows} ${rows === 1 ? "row" : "rows"} · ${unused} empty ${unused === 1 ? "seat" : "seats"}`,
+  front: "Front of the room",
+  seatRow: n => `Row ${n}`,
+  emptySeat: "Empty",
+  seatHeaders: ["Row", "Seat", "Name"],
+  arrange: "Shuffle Seats",
+  numberRange: "Number range",
+  rangeHint: "Enter whole numbers. Both endpoints are included. No participant list is needed.",
+  minimum: "Minimum",
+  maximum: "Maximum",
+  rangePresets: "Quick ranges",
+  quantity: "How many numbers?",
+  numberCount: n => `${n} ${n === 1 ? "number" : "numbers"}`,
+  unique: "No repeated numbers",
+  sorted: "Sort in ascending order",
+  wholeNumbers: "Enter whole numbers within a smaller range.",
+  invalidRange: "Minimum cannot exceed maximum.",
+  invalidQuantity: "Choose between 1 and 1,000 numbers.",
+  rangeTooSmall: "Increase the range or allow repeated numbers.",
+  numberHeaders: ["Order", "Number"],
+  numberSearch: "Search numbers",
+  noNumber: "Number not found.",
+  drawNumbers: "Generate Numbers",
+  redraw: "Draw again",
   missingOne: "Enter at least one name.",
   missingTwo: "Enter at least two names.",
   emptyTitle: "Results",
@@ -76,6 +120,10 @@ export default {
 
   faqTitle: "Frequently asked questions",
   faq: [
+    [
+      "How do I draw multiple prizes at once?",
+      "Choose Prize Draw and set the number of winners and alternates. Each line counts as a separate entry. Check for repeated names first if each person should have just one entry."
+    ],
     [
       "How do I make balanced teams?",
       "Choose the number of teams or the maximum team size. AcakTim shuffles the names and assigns one person to each team in turn. For example, 14 people split into 4 teams of 4, 4, 3, and 3. If you enable team leaders, the first person on each team is the leader."
@@ -131,6 +179,13 @@ export default {
   restart: "Reset",
   spinning: "Spinning…",
   winner: "Winner",
+  showWinner: "Show winner",
+  winnerHeading: n => `Winner of draw #${n}`,
+  remaining: n => `${n} ${n === 1 ? "participant" : "participants"} remaining`,
+  everyoneDrawn: "Everyone has been selected",
+  repeatsAllowed: "Participants can win again",
+  backToWheel: "Back to wheel",
+  spinAgain: "Spin again",
   ready: n => `${n} ${n === 1 ? "participant" : "participants"} ready`,
   wheelEmpty: "Add names and spin the wheel",
   noRepeat: "No repeat winners",

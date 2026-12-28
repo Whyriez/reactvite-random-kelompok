@@ -52,10 +52,74 @@ export function groupCount(length, basis, amount) {
   return basis === "groups" ? Math.min(length, amount) : Math.ceil(length / amount);
 }
 
-export function makeResult(names, { mode, basis, amount, leaders }, t = id) {
-  const pool = shuffleArray(names);
+export const numberLimit = 1000;
+
+export function numberError({ minimum, maximum, quantity, unique }) {
+  if (!Number.isSafeInteger(minimum) || !Number.isSafeInteger(maximum) ||
+      !Number.isSafeInteger(maximum - minimum + 1)) return "wholeNumbers";
+  if (minimum > maximum) return "invalidRange";
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > numberLimit) return "invalidQuantity";
+  if (unique && quantity > maximum - minimum + 1) return "rangeTooSmall";
+  return "";
+}
+
+function drawNumbers({ minimum, maximum, quantity, unique, sorted }) {
+  // Partial Fisher–Yates. Store only swapped slots, even for a very large range.
+  const moved = new Map();
+  let available = maximum - minimum + 1;
+  const numbers = Array.from({ length: quantity }, () => {
+    const index = Math.floor(Math.random() * available);
+    const selected = moved.get(index) ?? index;
+    if (unique) {
+      available--;
+      moved.set(index, moved.get(available) ?? available);
+    }
+    return minimum + selected;
+  });
+  if (sorted) numbers.sort((a, b) => a - b);
+  return numbers.map(String);
+}
+
+function assignTasks(pool, tasks) {
+  const groups = tasks.map(() => []);
+  const order = shuffleArray(tasks.map((_, i) => i));
+  // When tasks outnumber people, everyone gets a turn before anyone gets another task.
+  for (let i = 0; i < Math.max(pool.length, tasks.length); i++) {
+    groups[order[i % tasks.length]].push(pool[i % pool.length]);
+  }
+  return groups;
+}
+
+export function makeResult(names, config, t = id) {
+  const { mode, basis, amount, leaders, winners, reserves, columns, randomGaps } = config;
+  const pool = mode === "numbers" ? [] : shuffleArray(names);
+  const result = { id: uid(), date: Date.now(), mode, leaders: mode === "teams" && leaders };
   let groups;
-  if (mode === "teams") {
+  if (mode === "numbers") {
+    const error = numberError(config);
+    if (error) throw new Error(t[error]);
+    groups = [drawNumbers(config)];
+  } else if (mode === "prizes") {
+    if (!Number.isInteger(winners) || !Number.isInteger(reserves) ||
+        winners < 1 || reserves < 0 || winners + reserves > pool.length) throw new Error(t.prizeError);
+    groups = [pool.slice(0, winners)];
+    if (reserves) groups.push(pool.slice(winners, winners + reserves));
+  } else if (mode === "tasks") {
+    const tasks = parseNames(config.taskText);
+    if (!tasks.length) throw new Error(t.missingTasks);
+    if (!pool.length) throw new Error(t.missingOne);
+    result.tasks = tasks;
+    result.participantCount = pool.length;
+    groups = assignTasks(pool, tasks);
+  } else if (mode === "seats") {
+    if (!pool.length) throw new Error(t.missingOne);
+    if (!Number.isInteger(columns) || columns < 1 || columns > 12) throw new Error(t.invalidColumns);
+    const empty = (columns - pool.length % columns) % columns;
+    const seats = pool.concat(Array(empty).fill(""));
+    const layout = randomGaps && empty ? shuffleArray(seats) : seats;
+    groups = [];
+    for (let i = 0; i < layout.length; i += columns) groups.push(layout.slice(i, i + columns));
+  } else if (mode === "teams") {
     const count = groupCount(names.length, basis, amount);
     if (!count) throw new Error(t.invalidCount);
     groups = Array.from({ length: count }, () => []);
@@ -66,7 +130,7 @@ export function makeResult(names, { mode, basis, amount, leaders }, t = id) {
   } else {
     groups = [pool];
   }
-  return { id: uid(), date: Date.now(), mode, leaders: mode === "teams" && leaders, groups };
+  return { ...result, groups };
 }
 
 export function groupTitle(mode, index, size, t = id) {
@@ -76,10 +140,32 @@ export function groupTitle(mode, index, size, t = id) {
   return t.groupTitle(index + 1);
 }
 
-export function resultText({ mode, groups, leaders }, t = id) {
+export function sectionTitle(result, index, t) {
+  const { mode, groups, tasks } = result;
+  if (mode === "seats") return t.seatRow(index + 1);
+  if (mode === "tasks") return tasks[index];
+  if (mode === "prizes") return index ? t.reserves : t.winners(groups[0].length);
+  if (mode === "numbers") return t.modes.numbers;
+  return groupTitle(mode, index, groups[index].length, t);
+}
+
+export const seatCode = (row, column) => (row + 1) + String.fromCharCode(65 + column);
+
+export function resultSummary({ mode, groups, participantCount }, t) {
+  if (mode === "numbers") return t.numberCount(groups[0].length);
+  if (mode === "prizes") return t.prizeSummary(groups[0].length, groups[1]?.length || 0);
+  if (mode === "picker") return t.selected(groups[0].length);
+  return t.count(participantCount ?? groups.reduce((n, group) => n + group.filter(Boolean).length, 0));
+}
+
+export function resultText(result, t = id) {
+  const { mode, groups, leaders } = result;
+  if (mode === "numbers") return groups[0].join(", ");
   return groups.map((names, index) => [
-    groupTitle(mode, index, names.length, t),
-    ...names.map((name, i) => (i + 1) + ". " + name + (leaders && !i ? " (" + t.leader + ")" : "")),
+    sectionTitle(result, index, t),
+    ...names.map((name, i) => mode === "seats"
+      ? seatCode(index, i) + " · " + (name || t.emptySeat)
+      : (i + 1) + ". " + name + (leaders && !i ? " (" + t.leader + ")" : "")),
   ].join("\n")).join("\n\n");
 }
 

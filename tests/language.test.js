@@ -31,6 +31,10 @@ test("existing results retain names and order when copied or exported in another
 test("English counts and titles distinguish one, many and a bye", () => {
   assert.equal(groupTitle("picker", 0, 1, en), "Winner");
   assert.equal(groupTitle("picker", 0, 2, en), "Winners");
+  assert.equal(id.winnerHeading(2), "Pemenang undian ke-2");
+  assert.equal(en.winnerHeading(2), "Winner of draw #2");
+  assert.equal(en.remaining(1), "1 participant remaining");
+  assert.equal(en.remaining(2), "2 participants remaining");
   assert.equal(groupTitle("versus", 0, 1, en), "Bye");
   assert.equal(groupTitle("versus", 2, 2, en), "Match 3");
   assert.equal(groupTitle("order", 0, 3, en), "Order");

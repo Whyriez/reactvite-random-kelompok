@@ -1,6 +1,6 @@
 import id from "../i18n/id.js";
 import Papa from "papaparse";
-import { groupTitle, parseNames } from "./helpers.js";
+import { parseNames, seatCode, sectionTitle } from "./helpers.js";
 
 export async function readRoster(file, t = id) {
   if (!/\.(csv|txt)$/i.test(file.name)) throw new Error(t.fileType);
@@ -34,10 +34,14 @@ export function csvText(rows) {
   return "\uFEFF" + Papa.unparse(rows, { escapeFormulae: /^[\s]*[=+\-@\t\r]/ });
 }
 
-export function resultCsv({ mode, groups, leaders }, t = id) {
+export function resultCsv(result, t = id) {
+  const { mode, groups, leaders } = result;
+  if (mode === "numbers") return csvText([t.numberHeaders, ...groups[0].map((n, i) => [i + 1, Number(n)])]);
+  if (mode === "seats") return csvText([t.seatHeaders, ...groups.flatMap((row, i) =>
+    row.map((name, j) => [i + 1, seatCode(i, j), name || t.emptySeat]))]);
   const rows = [t.resultHeaders];
   groups.forEach((names, index) => {
-    const title = groupTitle(mode, index, names.length, t);
+    const title = sectionTitle(result, index, t);
     names.forEach((name, i) => rows.push([title, i + 1, name, leaders && !i ? t.leader : ""]));
   });
   return csvText(rows);
