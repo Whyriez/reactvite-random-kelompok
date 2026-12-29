@@ -2,10 +2,32 @@ import { useText } from "../i18n/language";
 import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import PropTypes from "prop-types";
-import { Copy, Crown, FileSpreadsheet, ImageDown, Minus, Plus, Presentation, Printer, RefreshCw, Search, Shuffle, Trophy } from "lucide-react";
+import { Copy, Crown, FileSpreadsheet, ImageDown, Minus, MoveHorizontal, Plus, Presentation, Printer, RefreshCw, Search, Shuffle, Trophy } from "lucide-react";
 import { resultText, seatCode, sectionTitle } from "../utils/helpers";
 import { download, downloadResult } from "../utils/files";
 import Dialog from "./Dialog";
+
+function SeatMap({ captureRef, children }) {
+  const t = useText();
+  const localRef = useRef(null);
+  const ref = captureRef ?? localRef;
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const map = ref.current;
+    const observer = new ResizeObserver(() => setScrollable(map.scrollWidth > map.clientWidth));
+    observer.observe(map);
+    observer.observe(map.querySelector(".seat-plan"));
+    return () => observer.disconnect();
+  }, [ref]);
+  return <>
+    {scrollable && <small className="seat-hint"><MoveHorizontal />{t.scrollSeats}</small>}
+    <div ref={ref} className="results-grid seats" tabIndex={scrollable ? 0 : undefined} role="region" aria-label={t.seatingChart}>
+      {children}
+    </div>
+  </>;
+}
+
+SeatMap.propTypes = { captureRef: PropTypes.object, children: PropTypes.node };
 
 function ResultGrid({ result, query = "", captureRef }) {
   const t = useText();
@@ -18,7 +40,7 @@ function ResultGrid({ result, query = "", captureRef }) {
       <span className="number-ball" style={{ "--index": Math.min(i, 12) }} key={i}>{number}</span>)}
     {!groups[0].some(match) && <p role="status">{t.noNumber}</p>}
   </div>;
-  if (mode === "seats") return <div ref={captureRef} className="results-grid seats" tabIndex={0} role="region" aria-label={t.modes.seats}>
+  if (mode === "seats") return <SeatMap captureRef={captureRef}>
     {search && !groups.some(row => row.some(match)) && <p role="status">{t.noName}</p>}
     <div className="front"><span>{t.front}</span></div>
     <div className="seat-plan" style={{ "--columns": groups[0].length }}>
@@ -30,7 +52,7 @@ function ResultGrid({ result, query = "", captureRef }) {
         </div>)}
       </div>)}
     </div>
-  </div>;
+  </SeatMap>;
   const visible = (group, index) => group.some(match) || (mode === "tasks" && match(result.tasks[index]));
   return <div ref={captureRef} className={"results-grid " + mode}>
     {groups.map((group, index) => visible(group, index) && <article className="group" key={index} style={{ "--index": Math.min(index, 8) }}>
@@ -53,18 +75,18 @@ function PresentationView({ result, close }) {
   const t = useText();
   const [search, setSearch] = useState("");
   const [size, setSize] = useState(22);
-  const numbers = result.mode === "numbers";
+  const searchHint = result.mode === "numbers" ? t.numberSearch : result.mode === "tasks" ? t.taskSearch : t.searchName;
   const projection = useRef(null);
   useEffect(() => {
     if (result.mode === "seats" && search.trim()) {
-      projection.current.querySelector(".seat:has(.highlight)")?.scrollIntoView({ block: "nearest", inline: "center" });
+      projection.current.querySelector(".seat .highlight")?.closest(".seat").scrollIntoView({ block: "nearest", inline: "center" });
     }
   }, [result.mode, search, size]);
   return <Dialog title={t.presentation} className="presentation" close={close}>
     <div className="between">
       <label className="search">
-        <Search /><input type="search" aria-label={numbers ? t.numberSearch : t.searchResults}
-          placeholder={numbers ? t.numberSearch : t.searchName} value={search}
+        <Search /><input type="search" aria-label={searchHint === t.searchName ? t.searchResults : searchHint}
+          placeholder={searchHint} value={search}
           onChange={event => setSearch(event.target.value)} />
       </label>
       <div className="stepper">

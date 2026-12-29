@@ -1,6 +1,6 @@
 # AcakTim
 
-Aplikasi React dan Vite untuk membagi kelompok, mengundi nama, memasangkan lawan, dan menyusun urutan. Seluruh pengacakan berlangsung di browser. Pengunjung tidak memerlukan akun.
+AcakTim menyediakan delapan alat untuk kelas, acara, dan tim. Seluruh pengacakan berlangsung di browser. Pengunjung tidak memerlukan akun.
 
 ## Menjalankan proyek
 
@@ -29,6 +29,12 @@ Publikasikan isi `dist/` di root domain. Atur hosting agar permintaan langsung k
 - Nama berulang tetap menjadi entri terpisah sampai pengguna memilih Hapus duplikat. Tambahkan inisial untuk membedakan peserta bernama sama. Roda memakai entri peserta untuk menentukan siapa yang sudah terpilih.
 - Setelah roda berhenti, nama pemenang muncul dalam jendela besar. Pilih **Putar lagi** untuk melanjutkan atau tekan **Esc** untuk menutupnya. Klik nama terakhir di bawah roda untuk menampilkan pengumuman kembali tanpa mengubah hasil.
 - Bagi Kelompok menggunakan pengacakan Fisher–Yates lalu membagikan peserta bergiliran. Jika ada 13 orang dan batasnya 4 orang per kelompok, hasilnya 4, 3, 3, dan 3. Opsi ketua menandai anggota pertama setiap kelompok.
+- **Duel 1 vs 1** memasangkan lawan. Jika jumlah peserta ganjil, satu orang lolos tanpa lawan. **Acak Urutan** memberi setiap peserta nomor giliran.
+- **Undi Hadiah** memilih pemenang dan cadangan sekaligus. Satu entri hanya bisa terpilih sekali dalam satu pengundian. Mengundi lagi memulai pengundian baru dari semua peserta aktif.
+- **Bagi Tugas** menerima satu tugas per baris dan membagi peserta secara merata. Jika tugas lebih banyak, semua peserta mendapat tugas sebelum ada yang mendapat tugas kedua.
+- **Acak Kursi** menyusun denah dengan 1–12 kursi per baris. Kursi kosong dapat diacak atau diletakkan di akhir. Pada layar kecil, geser denah ke samping atau cari nama di mode presentasi. PNG memuat seluruh denah.
+- **Acak Angka** menghasilkan 1–1.000 bilangan bulat per pengacakan tanpa daftar peserta. Batas bawah dan batas atas ikut diundi. Pengguna bisa mengizinkan angka berulang dan mengurutkan hasil.
+- Animasi mengikuti pengaturan pengurangan gerakan di perangkat. Pengguna bisa langsung menyalin atau mengekspor hasil saat animasi berlangsung.
 - Di halaman Peserta (`/admin`), perubahan langsung memperbarui daftar kerja. Gunakan Simpan untuk membuat salinan terpisah, termasuk status kehadiran. Impor CSV hanya mengambil nama dan mengaktifkan semua peserta yang diimpor.
 - Klik ikon layar presentasi di hasil untuk mencari peserta atau mengatur ukuran huruf. Hasil juga dapat disalin, disimpan sebagai PNG atau CSV, dan dicetak. Untuk daftar yang terlalu panjang untuk gambar, gunakan CSV atau Cetak.
 - Halaman Riwayat di `/riwayat` menampilkan hingga 20 hasil terbaru. Setiap putaran roda mencatat susunan pemenang hingga putaran tersebut.
